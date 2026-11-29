@@ -12,12 +12,17 @@ const createFarmerSchema = z.object({
   active: z.boolean().optional(),
 });
 
+// O nome vem da URL: escapa os caracteres especiais para a busca ser literal
+// (evita regex inválida ou custosa vinda do usuário).
+const escapeRegex = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const buildFilters = (searchParams: URLSearchParams) => {
   const filters: Record<string, unknown> = {};
 
   const fullName = searchParams.get("fullName");
   if (fullName) {
-    filters.fullName = { $regex: fullName, $options: "i" };
+    filters.fullName = { $regex: escapeRegex(fullName), $options: "i" };
   }
 
   const cpf = searchParams.get("cpf");
